@@ -1,0 +1,22 @@
+# Reproducible environment for running the harness next to CellProfiler 4.2.7.
+#
+#   conda env create -f environment.yml
+#   conda activate cpsharpen
+#
+# CellProfiler 4.2.7 itself is installed from PyPI because the conda-forge
+# build lags the point release. On Linux the wxPython wheel needs a matching
+# GTK; if `pip install cellprofiler` fails there, use the Dockerfile instead.
+name: cpsharpen
+channels:
+  - conda-forge
+dependencies:
+  - python=3.8
+  - numpy=1.24.4
+  - scipy=1.10.1
+  - pandas=2.0.3
+  - scikit-image=0.20.0
+  - pytest=7.4.4
+  - openjdk=11        # CellProfiler's bioformats reader needs a JVM
+  - pip
+  - pip:
+      - cellprofiler==4.2.7

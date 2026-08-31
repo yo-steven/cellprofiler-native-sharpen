@@ -1,0 +1,102 @@
+# GitHub Actions workflow for this repository.
+#
+# It lives here rather than at .github/workflows/tests.yml because GitHub
+# refuses a push containing a workflow file unless the pushing credential
+# carries the `workflow` OAuth scope, and that scope is not granted by
+# default. Keeping the file at a normal path means the configuration is
+# visible and reviewable without blocking a first push.
+#
+# To enable it, either:
+#
+#   1. In the GitHub web interface, open the Actions tab, choose "set up a
+#      workflow yourself", and paste the contents below. The web interface
+#      has the permission that a local token does not; or
+#
+#   2. Grant the scope locally and move the file:
+#        gh auth refresh -h github.com -s workflow
+#        git mv ci/tests.yml.example .github/workflows/tests.yml
+#        git commit -m "Enable CI" && git push
+#
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.8", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy pandas scikit-image pytest
+          python -m pip install -e .
+
+      - name: Unit tests
+        run: python -m pytest tests -q
+
+      - name: Runner without pytest
+        run: python tests/run_tests.py
+
+      - name: Sharpening is bit-identical to ImageJ
+        run: cpsharpen selftest
+
+      - name: Plugin passes CellProfiler's discovery rules
+        run: cpsharpen doctor --plugins-dir plugins --no-version-probe
+
+      - name: Linter finds the seeded hazards
+        run: |
+          cpsharpen lint --pipeline examples/demo_pipeline_with_hazards.cppipe || true
+          python -c "
+          from cpsharpen import lint
+          text = open('examples/demo_pipeline_with_hazards.cppipe').read()
+          found = lint.lint(text)
+          assert any(f.severity == lint.BLOCKER for f in found), 'linter missed the seeded blocker'
+          print('linter caught', len(found), 'findings')
+          "
+
+      - name: Graph analysis finds the seeded dataflow bugs
+        run: |
+          python -c "
+          from cpsharpen import lint
+          text = open('examples/demo_pipeline_broken_graph.cppipe').read()
+          rules = {f.rule for f in lint.lint(text)}
+          for expected in ('undefined-input', 'shadowed-output', 'unused-output',
+                           'module-count-mismatch'):
+              assert expected in rules, 'linter missed ' + expected
+          print('graph checks caught all four seeded bugs')
+          "
+
+      - name: Patched pipeline lints clean with the plugin readable
+        run: |
+          cpsharpen patch --pipeline examples/demo_pipeline_with_hazards.cppipe --out patched.cppipe
+          cpsharpen lint --pipeline patched.cppipe --plugins-dir plugins
+
+      - name: Generated pipeline is loadable and connected
+        run: |
+          cpsharpen scaffold --out scaffolded.cppipe
+          cpsharpen lint --pipeline scaffolded.cppipe --plugins-dir plugins
+
+      - name: Generated module map is reproducible from its source
+        run: |
+          python -c "
+          from cpsharpen import io_scan
+          found = io_scan.scan_plugin_dir('plugins')
+          assert 'Sharpen' in found, 'plugin I/O scanner could not read the plugin'
+          assert found['Sharpen']['consumes_image'] == ['Select the input image']
+          print('plugin I/O scanner ok')
+          "

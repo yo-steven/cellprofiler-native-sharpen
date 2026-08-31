@@ -1,0 +1,71 @@
+CellProfiler Pipeline: http://www.cellprofiler.org
+Version:5
+DateRevision:427
+GitHash:
+ModuleCount:11
+HasImagePlaneDetails:False
+
+Images:[module_num:1|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:['SYNTHETIC DEMO FILE. This is NOT the Simmons lab pipeline. No .cppipe was published with the source paper. It exists so cpsharpen lint, patch and sweep --dry-run have something to demonstrate on, and it deliberately contains reproducibility hazards.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Filter images?:Images only
+    Select the rule criteria:and (extension does isimage)
+
+Metadata:[module_num:2|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Extract metadata?:No
+    Metadata data type:Text
+
+NamesAndTypes:[module_num:3|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Assign a name to:All images
+    Select the image type:Color image
+    Name to assign these images:OrigColor
+    Set intensity range from:Image metadata
+
+Groups:[module_num:4|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Do you want to group your images?:No
+
+ColorToGray:[module_num:5|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:OrigColor
+    Conversion method:Combine
+    Image type:RGB
+    Name the output image:Gray
+
+RunImageJMacro:[module_num:6|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:['Seeded hazard: hardcoded Fiji paths that exist on exactly one machine. Setting labels and order taken from CellProfiler 4.2.7 runimagejmacro.py.']|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Hidden:1
+    Hidden:1
+    Hidden:0
+    Executable directory:Elsewhere...|C:\Users\example\Desktop\Fiji.app
+    Executable:ImageJ-win64.exe
+    Macro directory:Elsewhere...|C:\Users\example\Desktop\Fiji.app\macros
+    Macro:sharpen.ijm
+    What variable in your macro defines the folder ImageJ should use?:Folder
+    Select an image to send to your macro:Gray
+    What should this image temporarily saved as?:input.tiff
+    What is the image filename CellProfiler should load?:output.tiff
+    What should CellProfiler call the loaded image?:Sharpened
+
+GaussianFilter:[module_num:7|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Sharpened
+    Name the output image:Blurred
+    Sigma:2
+
+EnhanceEdges:[module_num:8|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Blurred
+    Name the output image:Edges
+    Automatically calculate the threshold?:Yes
+    Select an edge-finding method:Sobel
+
+IdentifyPrimaryObjects:[module_num:9|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the input image:Edges
+    Name the primary objects to be identified:Spheroids
+    Typical diameter of objects, in pixel units (Min,Max):250,3000
+    Threshold correction factor:0.7
+    Thresholding method:Minimum Cross-Entropy
+    Threshold smoothing scale:0
+
+MeasureObjectSizeShape:[module_num:10|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select object sets to measure:Spheroids
+    Calculate the Zernike features?:No
+
+ExportToSpreadsheet:[module_num:11|svn_version:'Unknown'|variable_revision_number:1|show_window:False|notes:[]|batch_state:array([], dtype=uint8)|enabled:True|wants_pause:False]
+    Select the column delimiter:Comma (",")
+    Output file location:Default Output Folder
+    Export all measurement types?:No

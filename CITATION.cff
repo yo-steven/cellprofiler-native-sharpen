@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+title: >-
+  cpsharpen: a native CellProfiler replacement for the ImageJ sharpening step
+  in the Amartey et al. spheroid morphology pipeline, with an equivalence
+  harness
+message: >-
+  If you use this software, please cite both this repository and the source
+  protocol it reproduces.
+type: software
+authors:
+  - given-names: Steven
+    family-names: Li
+    email: stevenli.tr@gmail.com
+    city: Toronto
+    country: CA
+repository-code: "https://github.com/yo-steven/cellprofiler-native-sharpen"
+abstract: >-
+  Replaces the RunImageJMacro sharpening step in a CellProfiler spheroid
+  morphology pipeline with a native plugin module whose output is bit-identical
+  to ImageJ's Process > Sharpen, removing the Fiji dependency. Ships an
+  equivalence harness that runs both pipelines over a user's own images and
+  diffs every downstream measurement per object, plus tools to benchmark the
+  removed overhead, sweep a pipeline setting against the mesenchymal morphology
+  score, lint a pipeline for reproducibility hazards, and diagnose plugin
+  installation.
+keywords:
+  - CellProfiler
+  - ImageJ
+  - Fiji
+  - image analysis
+  - spheroid
+  - organoid
+  - reproducibility
+  - bioimage informatics
+license: BSD-3-Clause
+version: 0.4.0
+references:
+  - type: article
+    title: >-
+      An Open-Source Automated Pipeline for Quantitative Morphological Analysis
+      of 3D-Bioprinted Cancer Cell Spheroids
+    authors:
+      - family-names: Amartey
+      - family-names: Kim
+      - family-names: Kayode
+      - family-names: Simmons
+    journal: "Methods and Protocols"
+    volume: 9
+    issue: 1
+    start: 21
+    year: 2026
+    doi: 10.3390/mps9010021

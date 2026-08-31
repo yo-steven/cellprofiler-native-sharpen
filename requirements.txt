@@ -1,0 +1,10 @@
+# Runtime dependencies for the harness and the plugin.
+# Versions pinned to the set CellProfiler 4.2.7 itself pins, so installing this
+# alongside CellProfiler does not move any of its dependencies.
+numpy==1.24.4
+scipy==1.10.1
+pandas==2.0.3
+scikit-image==0.20.0
+
+# Development / test only.
+pytest==7.4.4
